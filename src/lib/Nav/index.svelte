@@ -4,6 +4,22 @@
     import { page } from '$app/state';
 	import IconButton from '@smui/icon-button';
 	import { Icon } from '@smui/common';
+	import { onMount } from 'svelte';
+	import { getNflState } from '$lib/utils/helper';
+
+	// season year rendered on the logo; guess from the date (Jan/Feb still belong
+	// to the previous season), then correct from the Sleeper NFL state
+	const now = new Date();
+	let seasonYear = $state(now.getMonth() < 2 ? now.getFullYear() - 1 : now.getFullYear());
+	onMount(async () => {
+		try {
+			const nflState = await getNflState();
+			const season = parseInt(nflState?.league_season ?? nflState?.season);
+			if(season) seasonYear = season;
+		} catch (error) {
+			console.error(error);
+		}
+	});
 
 	// toggle dark mode
 	let darkTheme = $state(typeof window === "undefined" || window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -41,6 +57,7 @@
 
 	#logo {
 		width: 80px;
+		aspect-ratio: 774 / 711;
 		display: block;
 		margin: 0 auto;
 		padding: 10px;
@@ -76,7 +93,12 @@
 </style>
 
 <nav>
-	<a href="/"><img id="logo" alt="league logo" src="/badge.png" /></a>
+	<a href="/">
+		<svg id="logo" viewBox="0 0 774 711" role="img" aria-label="league logo">
+			<image href="/badge.png" width="774" height="711" />
+			<text x="387" y="558" text-anchor="middle" fill="#fdfdfe" font-size="58" font-weight="bold" font-family="Arial, Helvetica, sans-serif" letter-spacing="2">{seasonYear}</text>
+		</svg>
+	</a>
 
 	<div class="container">
 		<IconButton
