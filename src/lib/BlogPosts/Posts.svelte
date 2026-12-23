@@ -5,6 +5,7 @@
     import LinearProgress from "@smui/linear-progress";
     import { onMount } from "svelte";
     import Post from "./Post.svelte";
+    import { loadManagersSafely } from "./mentions";
     import { browser } from '$app/environment';
 
     export let postsData, leagueTeamManagersData, queryPage = 1, filterKey = '';
@@ -36,7 +37,7 @@
     $: filterPosts(allPosts, filterKey);
 
     onMount(async ()=> {
-        const [startPostData, leagueTeamManagersResp] = await waitForAll(postsData, leagueTeamManagersData);
+        const [startPostData, leagueTeamManagersResp] = await waitForAll(postsData, loadManagersSafely(leagueTeamManagersData));
         leagueTeamManagers = leagueTeamManagersResp;
         allPosts = startPostData.posts;
         loading = false;

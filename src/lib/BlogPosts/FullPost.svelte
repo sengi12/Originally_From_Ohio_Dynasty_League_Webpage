@@ -4,6 +4,8 @@
     import { onMount } from "svelte";
     import Comments from "./Comments.svelte";
 	import AuthorAndDate from './AuthorAndDate.svelte';
+	import MarkdownBody from './MarkdownBody.svelte';
+	import { loadManagersSafely } from './mentions';
 
     export let leagueTeamManagersData, postsData, postID;
 
@@ -11,24 +13,25 @@
 
     let safePost = false;
     let loading = true;
-    let title, body, type, author;
+    // body is the rich text of a Contentful post, html the rendered markdown of a post from /src/posts
+    let title, body, type, author, html;
 
     let loadingComments = true;
     let total, comments;
     let leagueTeamManagersDataLoaded, postsDataLoaded;
 
     onMount(async()=> {
-        [leagueTeamManagersDataLoaded, postsDataLoaded] = await waitForAll(leagueTeamManagersData,
+        [leagueTeamManagersDataLoaded, postsDataLoaded] = await waitForAll(loadManagersSafely(leagueTeamManagersData),
         postsData);
         const post = postsDataLoaded.posts.filter(p => p.sys.id === postID)[0];
-        id = post.sys.id;
 
         if(post != null) {
+            id = post.sys.id;
             createdAt = post.sys.createdAt;
-            ({title, body, type, author} = post.fields);
+            ({title, body, type, author, html} = post.fields);
             if(!title) {
                 console.error('Invalid post: No title provided');
-            } else if(!body) {
+            } else if(!body && !html) {
                 console.error(`Invalid post (${title}): No body provided`)
             } else if(!type) {
                 console.error(`Invalid post (${title}): No type provided`)
@@ -39,6 +42,9 @@
             }
         }
         loading = false;
+
+        // comments are stored in Contentful, markdown posts don't have any
+        if(!safePost || html) return;
 
         const res = await fetch(`/api/getBlogComments/${id}`, {compress: true});
         const commentsData = await res.json();
@@ -188,6 +194,11 @@
         max-width: 500px;
         margin: 80px auto;
     }
+
+    .notFound {
+        text-align: center;
+        margin: 80px auto;
+    }
 </style>
 
 <!--
@@ -207,9 +218,13 @@
         <h3>{title}</h3>
 
         <div class="body">
-            {#each body.content as paragraph}
-                {@html generateParagraph(paragraph)}
-            {/each}
+            {#if html}
+                <MarkdownBody {html} leagueTeamManagers={leagueTeamManagersDataLoaded} />
+            {:else}
+                {#each body.content as paragraph}
+                    {@html generateParagraph(paragraph)}
+                {/each}
+            {/if}
         </div>
 
         <hr class="divider" />
@@ -217,10 +232,12 @@
         <AuthorAndDate {type} leagueTeamManagers={leagueTeamManagersDataLoaded} {author} {createdAt} />
 
         <!-- display comments -->
-        {#if !loadingComments}
+        {#if !html && !loadingComments}
             <hr class="divider commentDivider" />
             <Comments leagueTeamManagers={leagueTeamManagersDataLoaded} {comments} {total} postID={id} />
         {/if}
 
     </div>
+{:else}
+    <p class="notFound">This blog post could not be found.</p>
 {/if}

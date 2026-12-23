@@ -3,6 +3,7 @@
 	import LinearProgress from '@smui/linear-progress';
     import Post from "./Post.svelte";
     import { getBlogPosts, getLeagueTeamManagers, waitForAll } from "$lib/utils/helper";
+    import { loadManagersSafely } from "./mentions";
 
     const lang = "en-US";
 
@@ -12,28 +13,24 @@
     let loading = true;
     let leagueTeamManagers = {};
 
+    // Contentful posts are shown when they are marked as featured,
+    // markdown posts (/src/posts) don't have that field: the most recent one is shown
+    const pickPost = (posts) => {
+        const singlePost = posts.find(p => p.fields.featured) ?? posts.find(p => p.fields.html);
+        if(!singlePost) return;
+        createdAt = singlePost.sys.createdAt;
+        post = singlePost.fields;
+        id = singlePost.sys.id;
+    }
+
     onMount(async() => {
-        const [{posts, fresh}, leagueTeamManagersData] = await waitForAll(getBlogPosts(null), getLeagueTeamManagers());
+        const [{posts, fresh}, leagueTeamManagersData] = await waitForAll(getBlogPosts(null), loadManagersSafely(getLeagueTeamManagers()));
 		leagueTeamManagers = leagueTeamManagersData;
-        for(const singlePost of posts) {
-            if(singlePost.fields.featured) {
-                createdAt = singlePost.sys.createdAt;
-                post = singlePost.fields;
-                id = singlePost.sys.id;
-                break;
-            }
-        }
+        pickPost(posts);
 
         if(!fresh) {
 		    const {posts} = await getBlogPosts(null, true);
-            for(const singlePost of posts) {
-                if(singlePost.fields.featured) {
-                    createdAt = singlePost.sys.createdAt;
-                    post = singlePost.fields;
-                    id = singlePost.sys.id;
-                    break;
-                }
-            }
+            pickPost(posts);
         }
         
         loading = false;

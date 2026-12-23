@@ -2,17 +2,19 @@
     import { generateParagraph } from "$lib/utils/helper";
     import { fly } from "svelte/transition";
 	import AuthorAndDate from "./AuthorAndDate.svelte";
+	import MarkdownBody from "./MarkdownBody.svelte";
 
     export let leagueTeamManagers, post, createdAt, id = null, direction = 1;
 
     let safePost = false;
-    let title, body, type, author;
+    // body is the rich text of a Contentful post, html the rendered markdown of a post from /src/posts
+    let title, body, type, author, html;
 
     if(post != null) {
-        ({title, body, type, author} = post);
+        ({title, body, type, author, html} = post);
         if(!title) {
             console.error('Invalid post: No title provided');
-        } else if(!body) {
+        } else if(!body && !html) {
             console.error(`Invalid post (${title}): No body provided`)
         } else if(!type) {
             console.error(`Invalid post (${title}): No type provided`)
@@ -202,9 +204,13 @@
             <h3>{title}</h3>
 
             <div class="body" bind:this={e} style="padding-bottom: {isOverflown ? '3em' : '0'}">
-                {#each body.content as paragraph}
-                    {@html generateParagraph(paragraph)}
-                {/each}
+                {#if html}
+                    <MarkdownBody {html} {leagueTeamManagers} />
+                {:else}
+                    {#each body.content as paragraph}
+                        {@html generateParagraph(paragraph)}
+                    {/each}
+                {/if}
                 {#if isOverflown}
                     <div class="fade">
                         <div class="fadeTop" />

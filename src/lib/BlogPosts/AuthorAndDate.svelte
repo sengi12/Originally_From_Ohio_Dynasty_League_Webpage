@@ -2,6 +2,13 @@
     import { parseDate, getAuthor, getAvatar } from "$lib/utils/helper";
 
     export let type, leagueTeamManagers, author, createdAt;
+
+    // a markdown post can have a date without a time ("2026-12-23"), which is shown as that day in every time zone
+    const formatDate = (rawDate) => {
+        const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(rawDate);
+        if(dateOnly) return `${parseInt(dateOnly[2])}/${parseInt(dateOnly[3])}/${dateOnly[1]}`;
+        return parseDate(rawDate);
+    }
 </script>
 
 <style>
@@ -40,7 +47,7 @@
 <div class="authorAndDate">
     <img alt="author avatar" class="teamAvatar" src="{getAvatar(leagueTeamManagers, author)}" />
     <span class="author">{@html getAuthor(leagueTeamManagers, author)} - </span>
-    <span class="date"><i>{parseDate(createdAt)}</i></span>
+    <span class="date"><i>{formatDate(createdAt)}</i></span>
     <div class="filter">
         <a href="/blog?filter={type}&page=1">{type}</a>
     </div>

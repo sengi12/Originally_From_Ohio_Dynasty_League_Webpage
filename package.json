@@ -62,7 +62,9 @@
     "contentful-management": "^10.46.4",
     "cookie": "^0.7.0",
     "fast-xml-parser": "^4.2.5",
-    "fuzzyjs": "^5.0.1"
+    "front-matter": "^4.0.2",
+    "fuzzyjs": "^5.0.1",
+    "marked": "^18.4.4"
   },
   "devDependencies": {
     "@smui/button": "^8.0.0-beta.3",
