@@ -39,7 +39,7 @@
   },
   "license": "MIT",
   "engines": {
-    "node": "22.x",
+    "node": "26.x",
     "npm": ">=6.0.0"
   },
   "scripts": {
@@ -50,8 +50,8 @@
     "docker-run": "npm run docker-build && docker run -p 3000:3000 $USER/league-page:latest",
     "preview": "vite preview",
     "prepare": "npm run smui-theme-light && npm run smui-theme-dark",
-    "smui-theme-light": "smui-theme compile static/smui.css -i src/theme",
-    "smui-theme-dark": "smui-theme compile static/smui-dark.css -i src/theme/dark",
+    "smui-theme-light": "sass --style=compressed --no-source-map --quiet -I src/theme -I node_modules -I node_modules/smui-theme/fallback node_modules/smui-theme/_index.scss static/smui.css",
+    "smui-theme-dark": "sass --style=compressed --no-source-map --quiet -I src/theme/dark -I node_modules -I node_modules/smui-theme/fallback node_modules/smui-theme/_index.scss static/smui-dark.css",
     "lint": "prettier --check --plugin-search-dir=. . && eslint --ignore-path .gitignore .",
     "format": "prettier --write --plugin-search-dir=. ."
   },
@@ -87,6 +87,7 @@
     "eslint-plugin-svelte": "^2.46.1",
     "prettier": "^3.4.2",
     "prettier-plugin-svelte": "^3.3.3",
+    "sass": "^1.83.4",
     "smui-theme": "^8.0.0-beta.3",
     "svelte": "^5.19.2"
   }
