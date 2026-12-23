@@ -1,0 +1,47 @@
+# Blog editor (Decap CMS), served at /admin. See BLOG.md.
+# Publishing a post commits a markdown file to src/posts on master, Vercel then redeploys the site.
+
+backend:
+  name: github
+  repo: sengi12/Originally_From_Ohio_Dynasty_League_Webpage
+  branch: master
+  # the sign-in goes through this site (src/routes/api/decap), which only lets the BLOG_EDITORS in
+  base_url: https://originally-from-ohio-dynasty-league.vercel.app
+  auth_endpoint: api/decap/auth
+  auth_scope: public_repo
+
+site_url: https://originally-from-ohio-dynasty-league.vercel.app
+
+# images uploaded in the editor
+media_folder: static/blog-images
+public_folder: /blog-images
+
+# keep file names (and so the links to the posts) plain: no emoji or accents
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: "-"
+
+collections:
+  - name: posts
+    label: Blog Posts
+    label_singular: Blog Post
+    folder: src/posts
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{title}}"
+    sortable_fields: [date, title]
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Date, name: date, widget: datetime, default: "{{now}}" }
+      - { label: Author, name: author, widget: string, default: sengi12, hint: Sleeper username }
+      - label: Category
+        name: type
+        widget: select
+        options: [Playoffs, Regular Season, Offseason, Draft, Trades, League History]
+        default: Playoffs
+      - { label: Season, name: season, widget: number, value_type: int, required: false }
+      - { label: Round, name: round, widget: string, required: false, hint: "For playoff posts, e.g. Semi-Finals" }
+      - { label: Body, name: body, widget: markdown, hint: "Mention a manager with @ and their Sleeper username, e.g. @sengi12" }
