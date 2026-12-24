@@ -1,6 +1,6 @@
 ---
 title: "2026 Playoffs: Round 1 Preview"
-date: 2026-12-16T12:00:00.000-05:00
+date: 2026-12-16T00:00:00.000-05:00
 author: sengi12
 type: Playoffs
 season: 2026
