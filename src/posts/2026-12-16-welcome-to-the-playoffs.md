@@ -1,5 +1,5 @@
 ---
-title: "2026 Playoffs: Round 1"
+title: "2026 Playoffs: Round 1 Preview"
 date: 2026-12-16T12:00:00.000-05:00
 author: sengi12
 type: Playoffs
