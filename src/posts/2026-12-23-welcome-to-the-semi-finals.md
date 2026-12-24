@@ -1,11 +1,12 @@
 ---
-title: 🎄 Welcome to the Semi-Finals 🎄
+title: "2026 Playoffs: Semi-Finals Preview"
 date: 2026-12-23
 author: sengi12
 type: Playoffs
 season: 2026
 round: Semi-Finals
 ---
+# 🎄 Welcome to the Semi-Finals 🎄
 
 Merry Christmas everyone!! Hope you are enjoying the holidays and what a better way to celebrate than to relish and reflect on our league's playoffs! After an exciting first round of the playoffs we are left with only four teams standing providing another FIRST-EVER playoff matchup between @sengi12 and @kclark75 as well as a classic 3rd year in a row meeting between the Eidens Brothers (@timeidens35 & @thomaseidens) in the playoffs...
 
