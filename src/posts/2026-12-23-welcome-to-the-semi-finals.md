@@ -25,8 +25,12 @@ This victory shockingly puts @kclark75 at 2nd in all-time playoff victories (5-2
 
 @all Now for the SEMI-FINALS!!!
 
+![](/blog-images/1000013860.jpg)
+
 Looking at our first-ever playoff matchup, we have @kclark75 (5-2) taking on the regular season champ @sengi12 (2-2) in a rematch of week 1 where the resurgence of Kenneth Walker was announced to the world in primetime. That along with stud performances from Josh Allen and David Montgomery led to what would go on to be one of only two losses for @sengi12 as he finished the year with a historically league-tying best record of 26-2. There are a few more poetic playoff matchups than a frontrunner playing against one of the only teams they lost to in the regular season...
 The head-to-head series lies at 8-2 all-time with a score of 1080.8-970.26 giving the edge to @sengi12 in both where aside from week 1 of this season had won 5 straight head-to-head matchups... Will it turn out that @kclark75 is @sengi12's 2026 kryptonite? Or will this be a chance at redemption for @sengi12 as he looks to avenge his championship defeat from just a year ago??
+
+![](/blog-images/1000013859.jpg)
 
 And for the 3rd time in 3-straight seasons, I give you the Battle of the Eidens!!! A rematch of the 2024 championship as well as a rematch of last year's semi-finals and to top it off a matchup of lifelong brotherly rivals... this rivalry is turning out to be one of the best in this league's history. While @thomaseidens earned himself the bye for the third straight season and one of the best records ever, his team truly needed it this year as there is no team that has been more so devastated with injury than his up to this point with Loveland, Lawrence, Bijan, Bucky, Saquon, Judkins all sustaining injuries in the last month...
 The head-to-head series lies at 8-3 all-time in the regular season, but at 1-1 in the playoffs with a 🏆 on top! While @thomaseidens (4-4) has won the last 6 matchups in this rivalry in a row, including the playoffs, the 2026 playoffs have yet to be written in stone and it's all on the line. On one hand @thomaseidens is looking to defend his title from this past season and on the other, @timeidens35 (6-3) is chasing all-time playoff greatness and redemption...
