@@ -1,11 +1,15 @@
 ---
-title: Welcome To The Playoffs
+title: "2026 Playoffs: Round 1"
 date: 2026-12-16T12:00:00.000-05:00
 author: sengi12
 type: Playoffs
 season: 2026
 round: "1"
 ---
+
+
+# Welcome To The Playoffs
+
 It's finally time for round 1 of the Originally From Ohio Dynasty League playoffs and we start things off with two unbelievably even matchups historically which are both first time playoff matchups in the @kclark75 (#4) and @kpott22 (#5) as well as @timeidens35 (#3) and @bhunk3 (#6)...
 
 Now for the historical context that we all have been waiting for...
