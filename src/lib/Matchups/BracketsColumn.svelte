@@ -1,4 +1,5 @@
 <script>
+    import { onMount } from "svelte";
     import { round } from "$lib/utils/helper";
 	import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers } from "$lib/utils/helperFunctions/universalFunctions";
 
@@ -165,6 +166,18 @@
     $: resize(innerWidth);
     
     let innerWidth;
+
+    // Since the move to Svelte 5 the line above first runs before the bracket is on the page:
+    // it measured nothing, so every connecting line had no length until the window was resized.
+    // Measure once the column is mounted, and again whenever the column changes size (the
+    // avatars and the scores arriving move the matches the lines are anchored to).
+    onMount(() => {
+        resize();
+        if(typeof ResizeObserver === 'undefined' || !el) return;
+        const observer = new ResizeObserver(() => resize());
+        observer.observe(el);
+        return () => observer.disconnect();
+    });
 
     const changeSelection = (m, opponent) => {
         if(m == selected || !opponent) return;
