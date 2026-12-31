@@ -17,6 +17,8 @@ export class Records {
 
 		this.allTimeBiggestBlowouts = [];
 		this.allTimeClosestMatchups = [];
+		this.allTimeHighestScoringMatchups = []; // matchups ranked by both teams' points added together
+		this.allTimeLowestScoringMatchups = [];
 		this.leastSeasonLongPoints = [];
 		this.mostSeasonLongPoints = [];
 		this.leagueWeekLows = [];
@@ -180,6 +182,16 @@ Records.prototype.addSeasonWeekRecord = function(entry) {
     this.allTimeBiggestBlowouts = allTimeBiggestBlowouts;
     this.allTimeClosestMatchups = allTimeClosestMatchups;
 
+    // rank the matchups themselves by their combined score: both teams' points added together.
+    // Left out: consolation games (3rd place, 5th place), a game whose round is still being
+    // played (it has no final score), and a game nobody has scored in yet.
+    const scoredMatchups = this.allTimeMatchupDifferentials
+        .filter(m => !m.consolation && !m.unfinished && (m.home.fpts + m.away.fpts) > 0)
+        .map(m => ({...m, total: m.home.fpts + m.away.fpts}));
+    const [allTimeHighestScoringMatchups, allTimeLowestScoringMatchups] = sortHighAndLow(scoredMatchups, 'total')
+    this.allTimeHighestScoringMatchups = allTimeHighestScoringMatchups;
+    this.allTimeLowestScoringMatchups = allTimeLowestScoringMatchups;
+
     // sort leagueWeekRecords and return the highest weekly scores and lowest weekly scores
     const [leagueWeekHighs, leagueWeekLows] = sortHighAndLow(this.leagueWeekRecords, 'fpts')
     this.leagueWeekHighs = leagueWeekHighs;
@@ -203,6 +215,8 @@ Records.prototype.returnRecords = function() {
     return {
         allTimeBiggestBlowouts: this.allTimeBiggestBlowouts,
         allTimeClosestMatchups: this.allTimeClosestMatchups,
+        allTimeHighestScoringMatchups: this.allTimeHighestScoringMatchups,
+        allTimeLowestScoringMatchups: this.allTimeLowestScoringMatchups,
         leastSeasonLongPoints: this.leastSeasonLongPoints,
         mostSeasonLongPoints: this.mostSeasonLongPoints,
         leagueWeekLows: this.leagueWeekLows,

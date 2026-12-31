@@ -17,6 +17,8 @@
     let leagueWeekLows = $state();
     let allTimeClosestMatchups = $state();
     let allTimeBiggestBlowouts = $state();
+    let allTimeHighestScoringMatchups = $state();
+    let allTimeLowestScoringMatchups = $state();
     let mostSeasonLongPoints = $state();
     let leastSeasonLongPoints = $state();
     let seasonWeekRecords = $state();
@@ -43,6 +45,8 @@
         leagueWeekLows = selectedLeagueData.leagueWeekLows;
         allTimeClosestMatchups = selectedLeagueData.allTimeClosestMatchups;
         allTimeBiggestBlowouts = selectedLeagueData.allTimeBiggestBlowouts;
+        allTimeHighestScoringMatchups = selectedLeagueData.allTimeHighestScoringMatchups;
+        allTimeLowestScoringMatchups = selectedLeagueData.allTimeLowestScoringMatchups;
         mostSeasonLongPoints = selectedLeagueData.mostSeasonLongPoints;
         leastSeasonLongPoints = selectedLeagueData.leastSeasonLongPoints;
         seasonWeekRecords = selectedLeagueData.seasonWeekRecords;
@@ -129,7 +133,7 @@
 
     {#if display == "allTime"}
         {#if leagueWeekHighs?.length}
-            <AllTimeRecords transactionTotals={totals} {allTimeClosestMatchups} {allTimeBiggestBlowouts} {leagueManagerRecords} {leagueWeekHighs} {leagueWeekLows} {leagueTeamManagers} {mostSeasonLongPoints} {leastSeasonLongPoints} {key} />
+            <AllTimeRecords transactionTotals={totals} {allTimeClosestMatchups} {allTimeBiggestBlowouts} {allTimeHighestScoringMatchups} {allTimeLowestScoringMatchups} {leagueManagerRecords} {leagueWeekHighs} {leagueWeekLows} {leagueTeamManagers} {mostSeasonLongPoints} {leastSeasonLongPoints} {key} />
         {:else}
             <p class="empty">No records <i>yet</i>...</p>
         {/if}

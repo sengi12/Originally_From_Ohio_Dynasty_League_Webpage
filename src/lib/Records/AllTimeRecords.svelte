@@ -2,7 +2,7 @@
     import {round} from '$lib/utils/helper'
   	import RecordsAndRankings from './RecordsAndRankings.svelte';
 
-    export let key, leagueManagerRecords, leagueTeamManagers, leagueWeekHighs, leagueWeekLows, allTimeBiggestBlowouts, allTimeClosestMatchups, mostSeasonLongPoints, leastSeasonLongPoints, transactionTotals;
+    export let key, leagueManagerRecords, leagueTeamManagers, leagueWeekHighs, leagueWeekLows, allTimeBiggestBlowouts, allTimeClosestMatchups, allTimeHighestScoringMatchups, allTimeLowestScoringMatchups, mostSeasonLongPoints, leastSeasonLongPoints, transactionTotals;
 
     let winPercentages = [];
     let lineupIQs = [];
@@ -90,6 +90,8 @@
 <RecordsAndRankings
     blowouts={allTimeBiggestBlowouts}
     closestMatchups={allTimeClosestMatchups}
+    highScoringMatchups={allTimeHighestScoringMatchups}
+    lowScoringMatchups={allTimeLowestScoringMatchups}
     weekRecords={leagueWeekHighs}
     weekLows={leagueWeekLows}
     seasonLongRecords={mostSeasonLongPoints}

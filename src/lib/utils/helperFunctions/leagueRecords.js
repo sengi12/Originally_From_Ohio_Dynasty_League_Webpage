@@ -40,6 +40,9 @@ export const getLeagueRecords = async (refresh = false) => {
 	} else if(nflState.season_type == 'post') {
 		week = 18;
 	}
+	// the last week that has been played to the end: `week` is raised to 99 below once the
+	// playoffs begin, so the round being played right now can no longer be told from a finished one
+	const lastCompletedWeek = week;
 
 	// initiate current season to be your current
 	// league page leagueID
@@ -84,7 +87,7 @@ export const getLeagueRecords = async (refresh = false) => {
 		} = await processRegularSeason({leagueData, rosters, curSeason, week, regularSeason})
 
 		// post season data
-		const pS = await processPlayoffs({year, curSeason, week, playoffRecords, rosters})
+		const pS = await processPlayoffs({year, curSeason, week, playoffRecords, rosters, doneThrough: leagueData.status == 'complete' ? 99 : lastCompletedWeek})
 
 		if(pS) {
 			playoffRecords = pS; // update the regular season records
@@ -306,6 +309,9 @@ const processMatchups = ({matchupWeek, seasonPointsRecord, record, startWeek, ma
             fpts: matchup.points,
             week: startWeek,
             year,
+            // playoffs only: a 3rd or 5th place game, and a game whose round is still being played
+            consolation: matchup.consolation ? true : false,
+            unfinished: matchup.unfinished ? true : false,
         }
 
         // add each entry to the matchup object
@@ -342,7 +348,9 @@ const processMatchups = ({matchupWeek, seasonPointsRecord, record, startWeek, ma
 				rosterID: away.rosterID,
 				fpts: away.fpts,
 			},
-			differential: home.fpts - away.fpts
+			differential: home.fpts - away.fpts,
+			consolation: home.consolation || away.consolation ? true : false,
+			unfinished: home.unfinished || away.unfinished ? true : false,
 		}
 		matchupDifferentials.push(matchupDifferential);
 
@@ -366,7 +374,7 @@ const processMatchups = ({matchupWeek, seasonPointsRecord, record, startWeek, ma
 	}
 }
 
-const processPlayoffs = async ({curSeason, playoffRecords, year, week, rosters}) => {
+const processPlayoffs = async ({curSeason, playoffRecords, year, week, rosters, doneThrough = 99}) => {
 	const {
         playoffsStart,
         playoffRounds,
@@ -382,7 +390,7 @@ const processPlayoffs = async ({curSeason, playoffRecords, year, week, rosters})
 	let postSeasonData = {};
 
 	// process all the championship matches
-	const champBracket = digestBracket({bracket: champs.bracket, playoffsStart, matchupDifferentials, postSeasonData, playoffRecords, playoffRounds, consolation: false, seasonPointsRecord, year});
+	const champBracket = digestBracket({bracket: champs.bracket, playoffsStart, matchupDifferentials, postSeasonData, playoffRecords, playoffRounds, consolation: false, seasonPointsRecord, year, doneThrough});
 
 	postSeasonData = champBracket.postSeasonData;
 	seasonPointsRecord = champBracket.seasonPointsRecord;
@@ -390,7 +398,7 @@ const processPlayoffs = async ({curSeason, playoffRecords, year, week, rosters})
 	matchupDifferentials = champBracket.matchupDifferentials;
 
 	// process all the consolation matches
-	const consolationBracket = digestBracket({bracket: champs.consolations, playoffsStart, matchupDifferentials, postSeasonData, playoffRecords, playoffRounds, consolation: true, seasonPointsRecord, year});
+	const consolationBracket = digestBracket({bracket: champs.consolations, playoffsStart, matchupDifferentials, postSeasonData, playoffRecords, playoffRounds, consolation: true, seasonPointsRecord, year, doneThrough});
 
 	postSeasonData = consolationBracket.postSeasonData;
 	seasonPointsRecord = consolationBracket.seasonPointsRecord;
@@ -440,10 +448,13 @@ const processPlayoffs = async ({curSeason, playoffRecords, year, week, rosters})
 	return playoffRecords;
 }
 
-const digestBracket = ({bracket, playoffRecords, playoffRounds, matchupDifferentials, postSeasonData, consolation, seasonPointsRecord, playoffsStart, year}) => {
+const digestBracket = ({bracket, playoffRecords, playoffRounds, matchupDifferentials, postSeasonData, consolation, seasonPointsRecord, playoffsStart, year, doneThrough = 99}) => {
+	// the first week of the round being read (a round is one week, or two where the league plays it that way)
+	let roundStart = playoffsStart + (playoffRounds - bracket.length);
 	for(let i = 0; i < bracket.length; i++) {
 		const startWeek = getStartWeek(i + (playoffRounds - bracket.length), playoffRounds, consolation, playoffsStart);
 		const matchupWeek = [];
+		let roundWeeks = 1;
 
 		for(let matchups of bracket[i]) {
 			if(consolation) {
@@ -455,13 +466,20 @@ const digestBracket = ({bracket, playoffRecords, playoffRounds, matchupDifferent
 					const newMatchup = {...matchup}
 					let points = 0;
 					for(const k in newMatchup.points) {
-						points += newMatchup.points[k].reduce((t, nV) => t + nV, 0);
+						points += (newMatchup.points[k] || []).reduce((t, nV) => t + nV, 0);
 					}
+					roundWeeks = Math.max(roundWeeks, Object.keys(newMatchup.points || {}).length || 1);
 					newMatchup.points = points;
 					matchupWeek.push(newMatchup);
 				}
 			}
 		}
+		// a round that has not been played to its last week has no final scores yet
+		const roundEnd = roundStart + roundWeeks - 1;
+		for(const m of matchupWeek) {
+			m.unfinished = roundEnd > doneThrough;
+		}
+		roundStart += roundWeeks;
 		const {sPR, mD, pSD} =  processMatchups({matchupWeek, seasonPointsRecord, record: playoffRecords, startWeek, matchupDifferentials, year})
 
 		postSeasonData = meshPostSeasonData(postSeasonData, pSD);

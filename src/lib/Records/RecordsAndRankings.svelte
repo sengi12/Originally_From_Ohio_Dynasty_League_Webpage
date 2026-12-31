@@ -6,7 +6,13 @@
 	import RecordTeam from './RecordTeam.svelte';
 	import BarChart from '$lib/BarChart.svelte';
 
-    export let key, tradesData, waiversData, weekRecords, weekLows, seasonLongRecords, seasonLongLows, showTies, winPercentages, fptsHistories, lineupIQs, prefix, blowouts, closestMatchups, allTime=false, leagueTeamManagers;
+    export let key, tradesData, waiversData, weekRecords, weekLows, seasonLongRecords, seasonLongLows, showTies, winPercentages, fptsHistories, lineupIQs, prefix, blowouts, closestMatchups, highScoringMatchups, lowScoringMatchups, allTime=false, leagueTeamManagers;
+
+    // the playoff matchups ranked by combined score (both teams' points added together), highest and lowest
+    $: scoringTables = key == "playoffData" ? [
+        {title: "Highest Scoring Playoff Matchups", matchups: highScoringMatchups},
+        {title: "Lowest Scoring Playoff Matchups", matchups: lowScoringMatchups},
+    ].filter(t => t.matchups && t.matchups.length) : [];
 
     let graphs = [];
     let curTable = 0;
@@ -655,6 +661,44 @@
             </Body>
         </DataTable>
     {/if}
+
+    {#each scoringTables as scoringTable}
+        <DataTable class="recordTable">
+            <Head>
+                <Row>
+                    <Cell class="header headerPrimary" colspan=4>{prefix} {scoringTable.title}</Cell>
+                </Row>
+                <Row>
+                    <Cell class="header rank"></Cell>
+                    <Cell class="header">Matchup</Cell>
+                    <Cell class="header">Round</Cell>
+                    <Cell class="header">Combined</Cell>
+                </Row>
+            </Head>
+            <Body>
+                {#each scoringTable.matchups as matchup, ix}
+                    <Row>
+                        <Cell class="rank">{ix + 1}</Cell>
+                        <Cell class="cellName differentialName">
+                            <div class="vsRecord">
+                                <div onclick={() => gotoManager({year: matchup.year || prefix, leagueTeamManagers, rosterID: matchup.home.rosterID})}>
+                                    <RecordTeam {leagueTeamManagers} rosterID={matchup.home.rosterID} year={allTime ? matchup.year : prefix} compressed={true} points={round(matchup.home.fpts)} />
+                                </div>
+                                <p class="vs">
+                                    vs
+                                </p>
+                                <div onclick={() => gotoManager({year: matchup.year || prefix, leagueTeamManagers, rosterID: matchup.away.rosterID})}>
+                                    <RecordTeam {leagueTeamManagers} rosterID={matchup.away.rosterID} year={allTime ? matchup.year : prefix} compressed={true} points={round(matchup.away.fpts)} />
+                                </div>
+                            </div>
+                        </Cell>
+                        <Cell>{allTime ? matchup.year + " " : "" }{matchup.week}</Cell>
+                        <Cell>{round(matchup.total)}</Cell>
+                    </Row>
+                {/each}
+            </Body>
+        </DataTable>
+    {/each}
 </div>
 
 <h4>{prefix} {key == "playoffData" ? "Playoff " : ""}Rankings</h4>
