@@ -9,6 +9,7 @@
 	import ComparissonBar from "./ComparissonBar.svelte";
 	import ManagerSelectors from "./ManagerSelectors.svelte";
 	import RivalryControls from "./RivalryControls.svelte";
+	import PlayoffBanner from "./PlayoffBanner.svelte";
 
 	export let leagueTeamManagers, playersInfo, transactionsInfo, recordsInfo, playerOne, playerTwo;
 
@@ -54,6 +55,7 @@
     $: displayWeek = rivalry?.matchups[selected]?.week;
     $: year = rivalry?.matchups[selected]?.year;
     $: roundName = rivalry?.matchups[selected]?.round;
+    $: roundTier = rivalry?.matchups[selected]?.tier;
 
     // games played: fewer than wins + losses + ties where the league median is played too
     const gamesOf = (rec) => rec.games > 0 ? rec.games : (rec.wins + rec.ties + rec.losses);
@@ -222,7 +224,11 @@
             <!-- points -->
             <ComparissonBar sideOne={parseFloat(round(rivalry.points.one))} sideTwo={parseFloat(round(rivalry.points.two))} label="Points" unit="pts" />
             <h3>Matchups</h3>
-            <RivalryControls bind:selected={selected} {year} {displayWeek} round={roundName} length={rivalry.matchups.length} />
+            <RivalryControls bind:selected={selected} {year} {displayWeek} length={rivalry.matchups.length} />
+            {#if playoffs && roundName }
+                <!-- the round this meeting was played in: bronze, silver or gold -->
+                <PlayoffBanner tier={roundTier} label={roundName} />
+            {/if}
             <Matchup key={`${playerOne}-${playerTwo}`} ix={selected} active={selected} {year} {matchup} players={playersInfo.players} {displayWeek} expandOverride={true} {leagueTeamManagers} />
         </div>
     {:else if playoffs && playerOne && playerTwo }

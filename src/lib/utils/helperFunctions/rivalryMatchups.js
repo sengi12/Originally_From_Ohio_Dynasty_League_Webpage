@@ -60,8 +60,8 @@ export const getRivalryMatchups = async (userOneID, userTwoID, playoffs = false)
             // progress, and the ones after it. Every other season is over.
             const live = curLeagueID == leagueID && leagueData.status != 'complete' && nflState.season_type == 'regular';
             const meetings = await getPlayoffMeetings(curLeagueID, rosterIDOne, rosterIDTwo, live ? week : 99).catch((err) => { console.error(err); return []; });
-            for(const {matchup, week: meetingWeek, round} of meetings) {
-                addMeeting(rivalry, {matchup, week: meetingWeek, year, round});
+            for(const {matchup, week: meetingWeek, round, tier} of meetings) {
+                addMeeting(rivalry, {matchup, week: meetingWeek, year, round, tier});
             }
             curLeagueID = leagueData.previous_league_id;
             week = 18;
@@ -108,7 +108,7 @@ export const getRivalryMatchups = async (userOneID, userTwoID, playoffs = false)
 }
 
 // add one meeting to the rivalry: its points, who won it, and the matchup itself
-const addMeeting = (rivalry, {matchup, week, year, round}) => {
+const addMeeting = (rivalry, {matchup, week, year, round, tier}) => {
     const sideAPoints = matchup[0].points.reduce((t, nV) => t + nV, 0);
     const sideBPoints = matchup[1].points.reduce((t, nV) => t + nV, 0);
     rivalry.points.one += sideAPoints;
@@ -120,7 +120,7 @@ const addMeeting = (rivalry, {matchup, week, year, round}) => {
     } else {
         rivalry.ties++;
     }
-    rivalry.matchups.push({week, year, matchup, round});
+    rivalry.matchups.push({week, year, matchup, round, tier});
 }
 
 /**
@@ -130,7 +130,7 @@ const addMeeting = (rivalry, {matchup, week, year, round}) => {
  * @param {number} rosterIDOne
  * @param {number} rosterIDTwo
  * @param {number} unplayedFrom the first week with no result yet (99 for a finished season)
- * @returns {Object[]} [{matchup, week, round}] with matchup[0] the first roster's side
+ * @returns {Object[]} [{matchup, week, round, tier}] with matchup[0] the first roster's side
  */
 const getPlayoffMeetings = async (queryLeagueID, rosterIDOne, rosterIDTwo, unplayedFrom) => {
     const {playoffsStart, champs} = await getBrackets(queryLeagueID);
@@ -147,6 +147,8 @@ const getPlayoffMeetings = async (queryLeagueID, rosterIDOne, rosterIDTwo, unpla
         }
         const left = rounds.length - 1 - i;
         const round = left == 0 ? 'Championship' : left == 1 ? 'Semi-Finals' : `Round ${i + 1}`;
+        // the round's metal, for the banner over the matchup
+        const tier = left == 0 ? 'gold' : left == 1 ? 'silver' : 'bronze';
         for(const game of rounds[i]) {
             const ids = [game[0]?.roster_id, game[1]?.roster_id];
             if(!ids[0] || !ids[1]) continue; // a bye
@@ -167,7 +169,7 @@ const getPlayoffMeetings = async (queryLeagueID, rosterIDOne, rosterIDTwo, unpla
             }
             const total = matchup[0].points.concat(matchup[1].points).reduce((t, nV) => t + nV, 0);
             if(!(total > 0)) continue; // nobody has played
-            meetings.push({matchup, week: roundStart, round});
+            meetings.push({matchup, week: roundStart, round, tier});
         }
         roundStart += roundWeeks;
     }
