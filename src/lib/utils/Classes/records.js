@@ -82,7 +82,9 @@ Records.prototype.confirmRosterRecord = function(rosterID) {
  * @param {number} recordsData.pOGames
  * @param {number} recordsData.byes
  */
-Records.prototype.updateManagerRecord = function(managers, {rosterID, year, wins, losses, ties, fptsPerGame, fptsFor, fptsAgainst, potentialPoints, pOGames, byes}) {
+Records.prototype.updateManagerRecord = function(managers, {rosterID, year, wins, losses, ties, fptsPerGame, fptsFor, fptsAgainst, potentialPoints, pOGames, byes, games}) {
+    // games actually played: fewer than wins + losses + ties where the league median is played too
+    const gamesInSeason = games != null ? games : (wins + losses + ties);
     // check that a roster record has already been started for a given roster ID
     for(const managerID of managers) {
         this.confirmManagerRecord(managerID);
@@ -91,6 +93,7 @@ Records.prototype.updateManagerRecord = function(managers, {rosterID, year, wins
         this.leagueManagerRecords[managerID].wins += wins;
         this.leagueManagerRecords[managerID].losses += losses;
         this.leagueManagerRecords[managerID].ties += ties;
+        this.leagueManagerRecords[managerID].games = (this.leagueManagerRecords[managerID].games || 0) + gamesInSeason;
         this.leagueManagerRecords[managerID].fptsFor += fptsFor;
         this.leagueManagerRecords[managerID].fptsAgainst += fptsAgainst;
         this.leagueManagerRecords[managerID].potentialPoints += potentialPoints;
@@ -111,6 +114,7 @@ Records.prototype.updateManagerRecord = function(managers, {rosterID, year, wins
         potentialPoints,
         pOGames,
         byes,
+        games: gamesInSeason,
         rosterID,
         year,
     });

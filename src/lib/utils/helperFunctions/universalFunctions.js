@@ -153,6 +153,29 @@ export const generateGraph = ({stats, x, stat, header, field, short, secondField
 
 
 /**
+ * How many games a roster has actually played, from its record.
+ *
+ * Where a league also plays everyone against the league median each week (Sleeper's
+ * league_average_match setting), every week puts TWO results on the record: a 14-week season
+ * reads 26-2, not 13-1. Dividing points by wins + losses + ties then gives half the real
+ * points per game, which is why no season since the median game arrived could rank beside the
+ * earlier ones.
+ * @param {Object} record
+ * @param {number} record.wins
+ * @param {number} record.losses
+ * @param {number} record.ties
+ * @param {number} record.leagueAverageMatch Sleeper's league_average_match (1 when the median game is played)
+ * @param {number} record.regularSeasonWeeks the weeks in the regular season, used when the setting is missing
+ * @returns {number} the games played
+ */
+export const gamesPlayed = ({wins = 0, losses = 0, ties = 0, leagueAverageMatch = 0, regularSeasonWeeks = 0}) => {
+	const decisions = wins + losses + ties;
+	// more results than weeks can only mean two results a week
+	const median = leagueAverageMatch == 1 || (regularSeasonWeeks > 0 && decisions > regularSeasonWeeks);
+	return median ? decisions / 2 : decisions;
+}
+
+/**
  * takes an array and array field, sorts the array, and returns
  * the 10 highest and lowest members of the array in desc and asc order respectively
  * @param {Object[]} arr the array to be sorted

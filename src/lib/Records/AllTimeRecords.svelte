@@ -59,7 +59,8 @@
                 managerID: key,
                 fptsFor: round(leagueManagerRecord.fptsFor),
                 fptsAgainst: round(leagueManagerRecord.fptsAgainst),
-                fptsPerGame: round(leagueManagerRecord.fptsFor / denominator),
+                // per game played, which is fewer than wins + losses + ties where the league median is played too
+                fptsPerGame: round(leagueManagerRecord.fptsFor / (leagueManagerRecord.games > 0 ? leagueManagerRecord.games : denominator)),
             })
         
             if(leagueManagerRecord.ties > 0) showTies = true;

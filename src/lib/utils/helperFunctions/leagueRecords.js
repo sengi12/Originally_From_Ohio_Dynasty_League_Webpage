@@ -5,7 +5,7 @@ import { getLeagueRosters } from "./leagueRosters";
 import { waitForAll } from './multiPromise';
 import { get } from 'svelte/store';
 import { records } from '$lib/stores';
-import { getManagers, round, sortHighAndLow } from './universalFunctions';
+import { gamesPlayed, getManagers, round, sortHighAndLow } from './universalFunctions';
 import { Records } from '$lib/utils/dataClasses';
 import { getBrackets } from './leagueBrackets';
 import { browser } from '$app/environment';
@@ -144,7 +144,7 @@ const processRegularSeason = async ({rosters, leagueData, curSeason, week, regul
 	}
 
 	for(const rosterID in rosters) {
-		analyzeRosters({year, roster: rosters[rosterID], regularSeason});
+		analyzeRosters({year, roster: rosters[rosterID], regularSeason, leagueData});
 	}
 
 	// loop through each week of the season
@@ -219,7 +219,7 @@ const processRegularSeason = async ({rosters, leagueData, curSeason, week, regul
  * @param {Object} rosterData.roster the roster being analyzed
  * @param {Records} rosterData.regularSeason the global regularSeason object that will be updated and returned
  */
-const analyzeRosters = ({year, roster, regularSeason}) => {
+const analyzeRosters = ({year, roster, regularSeason, leagueData}) => {
     // team name and logo are tied to the ownerID
     const rosterID = roster.roster_id;
 
@@ -230,7 +230,16 @@ const analyzeRosters = ({year, roster, regularSeason}) => {
 
 	// fptsFor and fptsPerGame are used for both rosterRecords and seasonLongPoints
 	const fptsFor = roster.settings.fpts + (roster.settings.fpts_decimal / 100);
-	const fptsPerGame = round(fptsFor / (roster.settings.wins + roster.settings.losses + roster.settings.ties));
+	// points per game is per game PLAYED: a league that also plays the league median each week
+	// records two results a week, and dividing by those halved every season since it began
+	const games = gamesPlayed({
+		wins: roster.settings.wins,
+		losses: roster.settings.losses,
+		ties: roster.settings.ties,
+		leagueAverageMatch: leagueData?.settings?.league_average_match,
+		regularSeasonWeeks: (leagueData?.settings?.playoff_week_start || 0) - 1,
+	});
+	const fptsPerGame = round(fptsFor / games);
 
 	const rosterRecords = {
 		wins:  roster.settings.wins,
@@ -240,6 +249,7 @@ const analyzeRosters = ({year, roster, regularSeason}) => {
 		fptsAgainst:  roster.settings.fpts_against + (roster.settings.fpts_against_decimal / 100),
 		fptsPerGame,
 		potentialPoints:  roster.settings.ppts + (roster.settings.ppts_decimal / 100),
+		games,
 		rosterID,
 		year,
 	}
