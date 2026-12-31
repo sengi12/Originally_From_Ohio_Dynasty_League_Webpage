@@ -4,6 +4,7 @@
 	import { getLeagueRecords, getLeagueTransactions, getRivalryMatchups, loadPlayers, round } from "$lib/utils/helper";
 	import { getRosterIDFromManagerIDAndYear } from "$lib/utils/helperFunctions/universalFunctions";
 	import LinearProgress from '@smui/linear-progress';
+	import Button, { Group, Label } from '@smui/button';
 	import { onMount } from "svelte";
 	import ComparissonBar from "./ComparissonBar.svelte";
 	import ManagerSelectors from "./ManagerSelectors.svelte";
@@ -27,22 +28,35 @@
     let rivalry = null;
     let loading = true;
 
-    const analyzeRivalry = async (p1, p2) => {
+    // the regular season's meetings, or only the playoffs'
+    let playoffs = false;
+    let analysis = 0;
+
+    const analyzeRivalry = async (p1, p2, po) => {
         loading = true;
         matchup = null;
         if(p1 && p2) {
-            rivalry = await getRivalryMatchups(p1, p2);
+            // only the newest request may land: the toggle can be flipped while the last one loads
+            const mine = ++analysis;
+            const result = await getRivalryMatchups(p1, p2, po);
+            if(mine != analysis) return;
+            rivalry = result;
+            selected = 0;
             loading = false;
         }
     }
 
-    $: analyzeRivalry(playerOne, playerTwo);
+    $: analyzeRivalry(playerOne, playerTwo, playoffs);
 
     let selected = 0;
 
     $: matchup = rivalry?.matchups[selected]?.matchup;
     $: displayWeek = rivalry?.matchups[selected]?.week;
     $: year = rivalry?.matchups[selected]?.year;
+    $: roundName = rivalry?.matchups[selected]?.round;
+
+    // games played: fewer than wins + losses + ties where the league median is played too
+    const gamesOf = (rec) => rec.games > 0 ? rec.games : (rec.wins + rec.ties + rec.losses);
     
     const setTradeHistory = (p1, p2) => {
         if(!p1 || !p2) {
@@ -103,6 +117,18 @@
 </script>
 
 <style>
+    .rivalryMode {
+        display: flex;
+        justify-content: center;
+        margin: 1.5em 0 0;
+    }
+
+    .noMeetings {
+        text-align: center;
+        color: var(--g999);
+        margin: 1.5em 0;
+    }
+
     .scoreBoard {
         width: 97%;
         border-radius: 20px;
@@ -162,6 +188,19 @@
     <ManagerSelectors bind:playerOne={playerOne} bind:playerTwo={playerTwo} {leagueTeamManagers} />
 </div>
 
+{#if playerOne && playerTwo }
+    <div class="rivalryMode">
+        <Group variant="outlined">
+            <Button onclick={() => playoffs = false} variant="{playoffs ? "outlined" : "raised"}">
+                <Label>Regular Season</Label>
+            </Button>
+            <Button onclick={() => playoffs = true} variant="{playoffs ? "raised" : "outlined"}">
+                <Label>Playoffs</Label>
+            </Button>
+        </Group>
+    </div>
+{/if}
+
 {#if loading }
     {#if playerOne && playerTwo }
         <div class="loading">
@@ -177,14 +216,19 @@
 {:else}
     {#if rivalry?.matchups.length > 0 }
         <div class="scoreBoard">
-            <h3>Head to Head</h3>
+            <h3>Head to Head{playoffs ? " in the Playoffs" : ""}</h3>
             <!-- wins -->
             <ComparissonBar sideOne={rivalry.wins.one} sideTwo={rivalry.wins.two} label="Wins" unit="wins" />
             <!-- points -->
             <ComparissonBar sideOne={parseFloat(round(rivalry.points.one))} sideTwo={parseFloat(round(rivalry.points.two))} label="Points" unit="pts" />
             <h3>Matchups</h3>
-            <RivalryControls bind:selected={selected} {year} {displayWeek} length={rivalry.matchups.length} />
+            <RivalryControls bind:selected={selected} {year} {displayWeek} round={roundName} length={rivalry.matchups.length} />
             <Matchup key={`${playerOne}-${playerTwo}`} ix={selected} active={selected} {year} {matchup} players={playersInfo.players} {displayWeek} expandOverride={true} {leagueTeamManagers} />
+        </div>
+    {:else if playoffs && playerOne && playerTwo }
+        <div class="scoreBoard">
+            <h3>Head to Head in the Playoffs</h3>
+            <p class="noMeetings">These two have never met in the playoffs.</p>
         </div>
     {/if}
     <div class="scoreBoard">
@@ -224,10 +268,10 @@
             {/each}
             <ComparissonBar
                 sideOne={parseFloat(round(
-                    playerOneRecords.fptsFor/(playerOneRecords.wins + playerOneRecords.ties + playerOneRecords.losses)
+                    playerOneRecords.fptsFor/gamesOf(playerOneRecords)
                     ))}
                 sideTwo={parseFloat(round(
-                    playerTwoRecords.fptsFor/(playerTwoRecords.wins + playerTwoRecords.ties + playerTwoRecords.losses)
+                    playerTwoRecords.fptsFor/gamesOf(playerTwoRecords)
                     ))}
                 label="Fantasy Points per Game"
                 unit="fpts/game"

@@ -4,8 +4,15 @@ import { getNflState } from "./nflState"
 import { waitForAll } from './multiPromise';
 import { getRosterIDFromManagerIDAndYear } from '$lib/utils/helperFunctions/universalFunctions';
 import { getLeagueTeamManagers } from "./leagueTeamManagers";
+import { getBrackets } from "./leagueBrackets";
 
-export const getRivalryMatchups = async (userOneID, userTwoID) => {
+/**
+ * The head-to-head history of two managers.
+ * @param {string} userOneID
+ * @param {string} userTwoID
+ * @param {boolean} playoffs false: their regular-season meetings; true: only their playoff meetings
+ */
+export const getRivalryMatchups = async (userOneID, userTwoID, playoffs = false) => {
     if(!userOneID || !userTwoID) {
         return;
     }
@@ -48,6 +55,19 @@ export const getRivalryMatchups = async (userOneID, userTwoID) => {
             continue;
         }
 
+        if(playoffs) {
+            // The season being played right now has rounds with no result yet: the round in
+            // progress, and the ones after it. Every other season is over.
+            const live = curLeagueID == leagueID && leagueData.status != 'complete' && nflState.season_type == 'regular';
+            const meetings = await getPlayoffMeetings(curLeagueID, rosterIDOne, rosterIDTwo, live ? week : 99).catch((err) => { console.error(err); return []; });
+            for(const {matchup, week: meetingWeek, round} of meetings) {
+                addMeeting(rivalry, {matchup, week: meetingWeek, year, round});
+            }
+            curLeagueID = leagueData.previous_league_id;
+            week = 18;
+            continue;
+        }
+
         // pull in all matchup data for the season
         const matchupsPromises = [];
         for(let i = 1; i < leagueData.settings.playoff_week_start; i++) {
@@ -71,24 +91,7 @@ export const getRivalryMatchups = async (userOneID, userTwoID) => {
             const processed = processRivalryMatchups(matchupsData[i - 1], i, rosterIDOne, rosterIDTwo);
             if(processed) {
                 const {matchup, week} = processed;
-                const sideA = matchup[0];
-                const sideB = matchup[1];
-                let sideAPoints = sideA.points.reduce((t, nV) => t + nV, 0);
-                let sideBPoints = sideB.points.reduce((t, nV) => t + nV, 0);
-                rivalry.points.one += sideAPoints;
-                rivalry.points.two += sideBPoints;
-                if(sideAPoints > sideBPoints) {
-                    rivalry.wins.one++;
-                } else if(sideAPoints < sideBPoints) {
-                    rivalry.wins.two++;
-                } else {
-                    rivalry.ties++;
-                }
-                rivalry.matchups.push({
-                    week,
-                    year,
-                    matchup,
-                })
+                addMeeting(rivalry, {matchup, week, year});
             }
         }
         curLeagueID = leagueData.previous_league_id;
@@ -102,6 +105,73 @@ export const getRivalryMatchups = async (userOneID, userTwoID) => {
     });
 
 	return rivalry;
+}
+
+// add one meeting to the rivalry: its points, who won it, and the matchup itself
+const addMeeting = (rivalry, {matchup, week, year, round}) => {
+    const sideAPoints = matchup[0].points.reduce((t, nV) => t + nV, 0);
+    const sideBPoints = matchup[1].points.reduce((t, nV) => t + nV, 0);
+    rivalry.points.one += sideAPoints;
+    rivalry.points.two += sideBPoints;
+    if(sideAPoints > sideBPoints) {
+        rivalry.wins.one++;
+    } else if(sideAPoints < sideBPoints) {
+        rivalry.wins.two++;
+    } else {
+        rivalry.ties++;
+    }
+    rivalry.matchups.push({week, year, matchup, round});
+}
+
+/**
+ * The playoff games two rosters played against each other in one season: the title path only
+ * (the 3rd and 5th place games are consolation games, kept apart by the bracket).
+ * @param {string} queryLeagueID the season's league
+ * @param {number} rosterIDOne
+ * @param {number} rosterIDTwo
+ * @param {number} unplayedFrom the first week with no result yet (99 for a finished season)
+ * @returns {Object[]} [{matchup, week, round}] with matchup[0] the first roster's side
+ */
+const getPlayoffMeetings = async (queryLeagueID, rosterIDOne, rosterIDTwo, unplayedFrom) => {
+    const {playoffsStart, champs} = await getBrackets(queryLeagueID);
+    const rounds = champs?.bracket || [];
+    const meetings = [];
+    // a round is one week, or two where the league plays it that way
+    let roundStart = playoffsStart;
+    for(let i = 0; i < rounds.length; i++) {
+        let roundWeeks = 1;
+        for(const game of rounds[i]) {
+            for(const side of game) {
+                roundWeeks = Math.max(roundWeeks, Object.keys(side?.points || {}).length || 1);
+            }
+        }
+        const left = rounds.length - 1 - i;
+        const round = left == 0 ? 'Championship' : left == 1 ? 'Semi-Finals' : `Round ${i + 1}`;
+        for(const game of rounds[i]) {
+            const ids = [game[0]?.roster_id, game[1]?.roster_id];
+            if(!ids[0] || !ids[1]) continue; // a bye
+            if(!(ids.some(id => id == rosterIDOne) && ids.some(id => id == rosterIDTwo))) continue;
+            if(roundStart + roundWeeks - 1 >= unplayedFrom) continue; // still being played, or not yet
+            // a two-week game carries a lineup for each week: laid end to end, the points add up
+            const flatten = (side) => {
+                let starters = [], points = [];
+                for(const k in (side.points || {})) {
+                    starters = starters.concat(side.starters?.[k] || []);
+                    points = points.concat(side.points[k] || []);
+                }
+                return {roster_id: side.roster_id, starters, points};
+            }
+            const matchup = [flatten(game[0]), flatten(game[1])];
+            if(matchup[0].roster_id == rosterIDTwo) {
+                matchup.push(matchup.shift());
+            }
+            const total = matchup[0].points.concat(matchup[1].points).reduce((t, nV) => t + nV, 0);
+            if(!(total > 0)) continue; // nobody has played
+            meetings.push({matchup, week: roundStart, round});
+        }
+        roundStart += roundWeeks;
+    }
+    return meetings;
 }
 
 const processRivalryMatchups = (inputMatchups, week, rosterIDOne, rosterIDTwo) => {
