@@ -1,15 +1,145 @@
 <script>
-    import { dues } from '$lib/utils/helper';
-    let one, oneOne, oneOneOne, oneTwo, oneTwoOne, oneTwoTwo, oneTwoThree, oneTwoFour, oneTwoFive, oneThree;
-    let two, twoOne, twoTwo, twoThree;
-    let three, threeOne;
-    let four, fourOne, fourTwo;
-    let five, fiveOne;
-    let six, sixOne, sixTwo, sixThree;
-    let seven, sevenOne, sevenTwo, sevenThree;
+    import { dues, leagueName } from '$lib/utils/helper';
 
-    const goToSection = (section) => {
-        const top = section.getBoundingClientRect().top + window.pageYOffset;
+    // The constitution, as data: sections, their rules, and each rule's text. A string is a
+    // paragraph, {list} a bulleted list, {ordered} a numbered one, {payouts} the payout table,
+    // and {confirm} a question still open with the commissioner (shown on the draft only).
+    const pool = dues * 12;
+    const weeklyHigh = 10, weeks = 14, regSeasonChamp = 50, second = 110;
+    const first = pool - weeklyHigh * weeks - regSeasonChamp - second;
+
+    const sections = [
+        { title: 'Rosters', rules: [
+            { title: 'Roster Size and Lineup', body: [
+                'Each team carries 24 players: 9 starters and 15 on the bench. Injured reserve and the taxi squad (1.2, 1.3) are on top of that.',
+                { list: ['QB', 'RB', 'RB', 'WR', 'WR', 'WR', 'TE', 'FLEX (RB/WR/TE)', 'FLEX (RB/WR/TE)'], label: 'Starters' },
+                'There are no position maximums, on the roster or in the lineup. The only positional requirement is the starting lineup itself: each starting slot takes a player of that position.',
+            ]},
+            { title: 'Injured Reserve', body: [
+                'Each team has 5 injured reserve slots. A player may be placed on injured reserve only while Sleeper lists him as IR. Out, doubtful and suspended players do not qualify.',
+            ]},
+            { title: 'Taxi Squad', body: [
+                'Each team has 5 taxi squad slots, for players in their first or second NFL season only.',
+                'The taxi squad must be set by kickoff of the first game of the NFL season.',
+            ]},
+            { title: 'Trading', body: [
+                'Players and draft picks may be traded. Trades process immediately. There are no vetoes.',
+                'Draft picks may be traded up to three drafts ahead, as in the NFL.',
+                'The trade deadline is Week 12.',
+                { confirm: 'Is there a specific day and time for the Week 12 deadline? And can FAAB dollars be traded?' },
+                { confirm: 'The old page banned re-acquiring a player you traded away within 6 weeks ("lending players"). Keep that rule, change it, or drop it?' },
+            ]},
+            { title: 'Collusion', body: [
+                'If a majority of the league believes a trade or roster move is collusion, the commissioner investigates and decides whether to step in.',
+                'The standard is the one the NFL uses for replay: the evidence must be clear and obvious before the commissioner reverses or blocks a trade or a roster move. Managers are otherwise free to run their teams as they see fit.',
+                'There are no set penalties for collusion at this time. Penalties are on the docket for the 2027 offseason (Section 9).',
+                { confirm: 'Who investigates when the commissioner is one of the managers in the trade?' },
+            ]},
+            { title: 'Waivers', body: [
+                `Waivers run on FAAB. Each team starts the season with a $100 budget, and $0 bids are allowed. Budgets reset every season.`,
+                'Each week, waivers first run on Wednesday at 12:00 PM Eastern. After that they run every day at 12:00 PM Eastern for players whose games have not yet started.',
+            ]},
+        ]},
+        { title: 'Regular Season', rules: [
+            { title: 'Schedule', body: [
+                'The regular season is 14 weeks. With 12 teams, every team plays each of the other 11 once and plays three teams a second time.',
+            ]},
+            { title: 'Strength of Season Schedule', body: [
+                'The three opponents a team plays twice are decided by the previous season. The league is split into thirds by how teams finished: the top four, the middle four and the bottom four. Each team plays the other three teams in its own third twice.',
+                'The commissioner builds the schedule by hand until Sleeper allows it to be set automatically.',
+                { confirm: 'What decides the thirds: final standings including the playoffs, regular-season record, or points?' },
+            ]},
+            { title: 'Schedule Release', body: [
+                'Schedule slots are randomized, and the schedule is released around the time the NFL releases its own.',
+            ]},
+            { title: 'League Median', body: [
+                'Every week each team plays two games: its head-to-head matchup, and a game against the league median. The six highest-scoring teams of the week win the median game and the six lowest lose it.',
+                'Both results count in the standings, so a 14-week season is 28 results.',
+            ]},
+        ]},
+        { title: 'Drafting', rules: [
+            { title: 'Rookie Draft', body: [
+                'The rookie draft is 5 rounds, rookies only, with 8 hours for each pick. It is a linear draft: the order is the same in every round, apart from traded picks.',
+                'The draft is held on the Friday after May 12. The aim is one to two weeks after the NFL draft and not much longer. Draft prep is king.',
+            ]},
+            { title: 'Draft Order', body: [
+                { ordered: [
+                    'Picks 1 to 6 go to the six teams that missed the playoffs, in reverse order of Max PF for the season: the lowest Max PF picks first.',
+                    'Picks 7 to 10 go to the four playoff teams that did not reach the championship game, in reverse order of their record entering the playoffs.',
+                    'Pick 11 goes to the runner-up.',
+                    'Pick 12 goes to the champion.',
+                ]},
+                'Max PF is the most points a team could have scored with a perfect lineup every week. Ordering by it gives the best picks to the teams that were actually the weakest, and it removes the reward for benching good players: the only way to lower your Max PF is to trade those players away, which keeps the league active and rewards playing spoiler.',
+                { confirm: 'For picks 7 to 10, is it worst record first, and what breaks a tie?' },
+            ]},
+            { title: 'Roster Cutdown', body: [
+                'The bench does not expand for the draft. By the start of the regular season every roster must be back at its legal size, so each drafted player who is kept must be matched by a player who is dropped or moved to the taxi squad.',
+            ]},
+        ]},
+        { title: 'Scoring', rules: [
+            { title: 'Scoring System', body: [
+                'Scoring is half-point PPR. The full table is in the Sleeper app. The settings that differ most from a standard league:',
+                { list: ['Every touchdown is 6 points, passing touchdowns included', 'Interceptions are -2', 'Receptions are 0.5', 'Passing yards are 1 point per 25; rushing and receiving yards are 1 point per 10'] },
+                'The scoring system changes only through the rule change process in Section 9.',
+            ]},
+        ]},
+        { title: 'Postseason', rules: [
+            { title: 'Playoffs', body: [
+                'Six teams make the playoffs. The top two seeds have a bye in the first round. Each round is one week: Round 1 in Week 15, the semi-finals in Week 16 and the championship in Week 17.',
+                'Seeding follows the regular-season standings, median games included.',
+            ]},
+            { title: 'Tiebreakers', body: [
+                { confirm: 'What breaks a tie in the standings? The old page listed points for, head-to-head record, division record, points against, then a coin flip. The league has no divisions now, so that list needs your call.' },
+            ]},
+        ]},
+        { title: 'Competitive Integrity', rules: [
+            { title: 'Tanking', body: [
+                'The draft order (3.2) is built so that losing on purpose does not pay: draft position comes from Max PF, not from record.',
+                'Formal anti-tank rules for rosters and lineups are on the docket for the 2027 offseason (Section 9).',
+                { confirm: 'Is there any rule in force today about setting a full, valid lineup each week? The old page forbade leaving starting spots empty on purpose.' },
+            ]},
+        ]},
+        { title: 'Managers', rules: [
+            { title: 'Leaving the League', body: [
+                'A manager who leaves the league pays the dues for every future season in which they have traded away draft picks, so that a new manager is not handed a stripped team at full price.',
+            ]},
+            { title: 'Replacing a Manager', body: [
+                'When a manager leaves, the commissioner finds a replacement.',
+                { confirm: 'The old page gave an incoming manager 50% off their first year and said a manager could be removed for repeatedly failing to set a lineup. Are either of those real rules?' },
+            ]},
+        ]},
+        { title: 'League Finances', rules: [
+            { title: 'Dues', body: [
+                `Dues are $${dues} a year, for a pool of $${pool}.`,
+                { confirm: 'How and when are dues collected, and what does it take to raise them? The old page said LeagueSafe, by August 1, with a two-thirds vote to raise dues.' },
+            ]},
+            { title: 'Payouts', body: [
+                { payouts: [
+                    ['Champion', `$${first}`],
+                    ['Runner-up', `$${second}`],
+                    ['Regular-season champion', `$${regSeasonChamp}`],
+                    [`Weekly high score ($${weeklyHigh} a week for ${weeks} weeks)`, `$${weeklyHigh * weeks}`],
+                ], total: `$${pool}` },
+                { confirm: 'Is the regular-season champion the team with the best record, and what breaks a tie?' },
+            ]},
+        ]},
+        { title: 'Rule Changes', rules: [
+            { title: 'Offseason Window', body: [
+                'Every offseason the league holds a period for nominating rule changes, followed by a vote, around the time the NFL holds its own.',
+                { confirm: 'Who can nominate, roughly when does the window open and close, and how many votes pass a rule? A simple majority would be 7 of 12.' },
+            ]},
+            { title: '2027 Docket', body: [
+                'Raised during the 2026 season, to be nominated and voted on in the 2027 offseason:',
+                { list: ['Anti-tank rules for rosters and lineups', 'Moving the trade deadline later', 'Cutting down roster length', 'Penalties for collusion and for tanking'] },
+            ]},
+        ]},
+    ];
+
+    const els = {};
+    const goToSection = (key) => {
+        const el = els[key];
+        if(!el) return;
+        const top = el.getBoundingClientRect().top + window.pageYOffset;
         window.scrollTo({left: 0, top, behavior: 'smooth'});
     }
 </script>
@@ -90,216 +220,90 @@
         color: #00316b;
     }
 
-    p {
+    p, li {
         color: #777;
+    }
+
+    li {
+        margin: 0.35em 0;
+    }
+
+    .payouts {
+        border-collapse: collapse;
+        margin: 1em 0 1em 0;
+    }
+
+    .payouts td {
+        padding: 0.35em 1.5em 0.35em 0;
+        color: #777;
+        border-bottom: 1px solid var(--ddd);
+    }
+
+    .payouts .total td {
+        font-weight: 700;
+        border-bottom: none;
+    }
+
+    /* a rule still waiting on the commissioner: shown on the draft, removed before this is published */
+    .toConfirm {
+        border-left: 4px solid #d99a00;
+        background: rgba(217, 154, 0, 0.12);
+        padding: 0.7em 1em;
+        margin: 1em 0;
+        color: var(--g555);
+        font-size: 0.92em;
+    }
+
+    .toConfirm b {
+        color: #b07a00;
     }
 </style>
 
 <div class="constitution">
-    <h1 class="noUnderscore">LEGENDS LEAGUE CONSTITUTION</h1>
-    
+    <h1 class="noUnderscore">{leagueName.toUpperCase()} CONSTITUTION</h1>
+
     <h2 class="noUnderscore">TABLE OF CONTENTS</h2>
-    
-    <h3 class="noUnderscore clickable" onclick={() => goToSection(one)}>Section 1: Roster</h3>
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(oneOne)}>1.1 Positional Breakdown</h4>
-            <h5 class="noUnderscore clickable" onclick={() => goToSection(oneOneOne)}>1.1.1 Position Maximums</h5>
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(oneTwo)}>1.2 Trading</h4>
-            <h5 class="noUnderscore clickable" onclick={() => goToSection(oneTwoOne)}>1.2.1 Trade Collusion</h5>
-            <h5 class="noUnderscore clickable" onclick={() => goToSection(oneTwoTwo)}>1.2.2 Lending Players Prohibition</h5>
-            <h5 class="noUnderscore clickable" onclick={() => goToSection(oneTwoThree)}>1.2.3 Trade Deadline</h5>
-            <h5 class="noUnderscore clickable" onclick={() => goToSection(oneTwoFour)}>1.2.4 Trade Restrictions</h5>
-            <h5 class="noUnderscore clickable" onclick={() => goToSection(oneTwoFive)}>1.2.5 Veto/Trade Process</h5>
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(oneThree)}>1.3 Waiver Wire</h4>
-    
-    <h3 class="noUnderscore clickable" onclick={() => goToSection(two)}>Section 2: Drafting</h3>
-    
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(twoOne)}>2.1 Draft Order</h4>
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(twoTwo)}>2.2 Rookie Drafts</h4>
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(twoThree)}>2.3 Draft Day Trades</h4>
-    
-    <h3 class="noUnderscore clickable" onclick={() => goToSection(three)}>Section 3: Scoring System</h3>
-    
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(threeOne)}>3.1 Voting on Scoring System</h4>
-    
-    <h3 class="noUnderscore clickable" onclick={() => goToSection(four)}>Section 4: Postseason</h3>
-    
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(fourOne)}>4.1 Playoffs</h4>
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(fourTwo)}>4.2 Playoff Tiebreakers</h4>
 
-    <h3 class="noUnderscore clickable" onclick={() => goToSection(five)}>Section 5: Tanking Policy</h3>
-    
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(fiveOne)}>5.1 League Tanking Policy</h4>
+    {#each sections as section, s}
+        <h3 class="noUnderscore clickable" onclick={() => goToSection(`${s + 1}`)}>Section {s + 1}: {section.title}</h3>
+        {#each section.rules as rule, r}
+            <h4 class="noUnderscore clickable" onclick={() => goToSection(`${s + 1}.${r + 1}`)}>{s + 1}.{r + 1} {rule.title}</h4>
+        {/each}
+    {/each}
 
-    <h3 class="noUnderscore clickable" onclick={() => goToSection(six)}>Section 6: Replacing Managers</h3>
-    
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(sixOne)}>6.1 Removing Managers</h4>
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(sixTwo)}>6.2 Replacing Managers</h4>
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(sixThree)}>6.3 Replacement Incentive</h4>
-
-    <h3 class="noUnderscore clickable" onclick={() => goToSection(seven)}>Section 7: League Finances</h3>
-    
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(sevenOne)}>7.1 League Dues</h4>
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(sixTwo)}>7.2 Payout</h4>
-        <h4 class="noUnderscore clickable" onclick={() => goToSection(sixThree)}>7.3 Raising Dues</h4>
-    
-    
     <hr />
-    
-    <h2 class="sectionHeading" bind:this={one}>Section 1 Roster Breakdown</h2>
-    
-    <h3 class="subSectionHeading" bind:this={oneOne}>1.1 Positional Breakdown</h3>
-    
-    <p>28 Total Players</p>
-    
-    <p class="underscore">Starters</p>
-    <ul>
-        <li>QB</li>
-        <li>RB</li>
-        <li>RB</li>
-        <li>WR</li>
-        <li>WR</li>
-        <li>TE</li>
-        <li>FLEX (RB/WR/TE)</li>
-        <li>FLEX (RB/WR)</li>
-        <li>D/ST</li>
-        <li>K</li>
-    </ul>
-    
-    <p>18 Bench (Expanded by 5 between the keague draft and start of regular season)</p>
 
-    <p>1 IR Spots (Player must be labeled as IR, Out, or Covid in the Sleeper App)</p>
-    
-        <h4 bind:this={oneOneOne}>1.1.1 Position Maximums</h4>
-        
-        <div class="subBlock">
-            <table class="positionMaximums">
-                <tbody>
-                <tr><td>QB</td><td class="right">3 active, 5 total</td></tr>
-                <tr><td>RB</td><td class="right">20</td></tr>
-                <tr><td>WR</td><td class="right">20</td></tr>
-                <tr><td>TE</td><td class="right">10</td></tr>
-                <tr><td>D/ST</td><td class="right">3</td></tr>
-                <tr><td>K</td><td class="right">3</td></tr>
-                </tbody>
-            </table>
-        </div>
+    {#each sections as section, s}
+        <h2 class="sectionHeading" bind:this={els[`${s + 1}`]}>Section {s + 1} {section.title}</h2>
 
+        {#each section.rules as rule, r}
+            <h3 class="subSectionHeading" bind:this={els[`${s + 1}.${r + 1}`]}>{s + 1}.{r + 1} {rule.title}</h3>
 
-    <h3 class="subSectionHeading" bind:this={oneTwo}>1.2 Trading</h3>
-    
-    <p>Trading of players and draft picks (up to 3 drafts away) are allowed. Trades will process immediately and will be reversed if vetoed or under investigation for collusion. Tradable assets include players, draft picks, and FAAB $.</p>
-    
-    <h4 bind:this={oneTwoOne}>1.2.1 Trade Collusion</h4>
-    <div class="subBlock">
-        <p>If any owners are suspected of accepting bribes/offering bribes to enhance their/another owners team via trade, trading any assets other than fantasy players, draft picks, FAAB $, or otherwise found guilty of engaging in any form of collusion*, all parties involved in the trade will be susceptible to punishment. The punishments will go as followed:</p>
-        
-        <ul>
-            <li>First Offense – Immediate reduction of FAAB budget by 80%</li>
-            <li>Second Offense – Immediate freeze on all transaction types for the next 18 weeks of regular season and playoff fantasy football games, including trades and waiver wire bids</li>
-            <li>Third Offense – A league meeting of all members not involved in any of the improper trades/activity in question will take place to discuss next steps.</li>
-        </ul>
-
-        <p>All trades that are found guilty of collusion, will be reversed/denied. If the trade had affected the outcome of previous games, the results of those games will be revised.  </p>
-
-        <p>*Collusion includes the organizing of veto votes against an acceptable trade.</p>
-
-        <p>The commissioner will err on the side of letting owners manage their teams the way they see fit. Any collusion will need to be clear. The commissioner reserves the right to step in and at the very least assess the thinking of any team involved in a heavily lop-sided trade. </p>
-    </div>
-
-    <h4 bind:this={oneTwoTwo}>1.2.2 Lending Players Prohibition</h4>
-    <div class="subBlock">
-        <p>Any player traded from a team may not be re-acquired via trade within 6 weeks of the original trade. Any teams involved in this behavior will be subject to the aforementioned collusion punishments.</p>
-    </div>
-    
-    <h4 bind:this={oneTwoThree}>1.2.3 Trade Deadline</h4>
-    <div class="subBlock">
-        <p>The trade deadline will be set for the Saturday of the week 11 games of the NFL season.</p>
-    </div>
-    
-    <h4 bind:this={oneTwoFour}>1.2.4 Trade Restrictions</h4>
-    <div class="subBlock">
-        <p>You will not be able to trade draft picks that are more than 3 drafts away. For example, during the 2021 season you cannot trade any picks in or after the 2025 draft. You may only trade FAAB $ from the current season.</p>
-    </div>
-    
-    <h4 bind:this={oneTwoFive}>1.2.5 Veto/Trade Process</h4>
-    <div class="subBlock">
-        <p>A total of 7 veto votes are required to veto a trade. Vetoes are only appropriate in instances of collusion or an egregious mismatch of value (i.e. CMC for a backup kicker). Not liking a trade does not warrant a veto.</p>
-    </div>
-    
-    
-    
-    <h3 bind:this={oneThree}>1.3 Waiver Wire</h3>
-    
-    <p>FAAB Waiver wire system. Each team will begin the season with $100. $0 bids are allowed. Bids will process Thursdays and Sundays at 9AM EST.</p>
-
-    <p>FAAB budgets will reset each season in January.</p>
-    
-    
-    <h2 class="sectionHeading" bind:this={two}>Section 2 Drafting</h2>
-    
-    <h3 bind:this={twoOne}>2.1 Draft Order</h3>
-    <p>The draft order each year will be a linear draft in reverse order of the previous year’s regular season standings.</p>
-
-    <h3 bind:this={twoTwo}>2.2 Rookie Drafts</h3>
-    <p>Rokkie drafts will consist of 3 round of drafting, with 5 minutes alotted for each pick. To make room for the incoming players, benches will be expanded by (5) spots. These spots will be removed in mid-August, at which point you will need to have cut the necessary players.</p>
-    <p>Any spots not filled during the draft, can be filled immediately afterwards from the waiver wire.</p>
-    
-    <h3 bind:this={twoThree}>2.3 Draft Day Trades</h3>
-    <p>If a trade is being made during the draft, one or both parties can alert the commissioner to pause the draft to allow for extra time to negotiate the trade.</p>
-    
-    <h2 class="sectionHeading" bind:this={three}>Section 3 Scoring System</h2>
-
-    <h3 bind:this={threeOne}>3.1 Scoring System</h3>
-    <p>The league scoring system breakdown is listed on the Sleeper fantasy app (for the most part, it follows typical .5PPR Scoring). The scoring system will never change without a majority league vote.</p>
-    
-    <h2 class="sectionHeading" bind:this={four}>Section 4 Postseason</h2>
-    
-    <h3 bind:this={fourOne}>4.1 Playoffs</h3>
-    <p>At the end of the season 6 teams will make the playoffs. The first round of playoffs will commence in week 15. Each team that wins their division and the 4 wild card teams that finish with the best records, will receive a playoff berth. The 2 teams that win their division will receive a bye week in the first round of the playoffs. Each playoff matchup will only last one week and the winner will advance. Week 18 will not be used.</p>
-    
-    <h3 bind:this={fourTwo}>4.2 Seeding Tiebreakers</h3>
-    <p>If two teams finish with the same record the tiebreakers will go as followed:</p>
-
-    <ol>
-        <li>Points For</li>
-        <li>Head 2 Head Record</li>
-        <li>Division Record</li>
-        <li>Total Points Against</li>
-        <li>Coin Flip</li>
-        <li>Duel to the death</li>
-    </ol>
-
-    <h2 class="sectionHeading" bind:this={five}>Section 5 Tanking Policy</h2>
-    
-    <h3 bind:this={fiveOne}>5.1 League Tanking Policy</h3>
-    <p>No team may intentionally leave starting roster spots empty. Any evidence of intentionally leaving roster spots empty in order to improve your draft position may be subject to punishment, including but not limited to the forfeiture of draft selections.</p>
-
-    <h2 class="sectionHeading" bind:this={six}>Section 6 Replacing Managers</h2>
-    
-    <h3 bind:this={sixOne}>6.1 Removing Managers</h3>
-    <p>Short of continuously failing to set a valid lineup, or confirmed collusion, no manager can be removed against their will. Participation, through the league chat, trade offers, and the waiver wire, is strongly encouraged but generally grounds for removal.</p>
-    
-    <h3 bind:this={sixTwo}>6.2 Replacing Managers</h3>
-    <p>When a manager needs to be replaced, the commisiooners will try to find a suitable candidate with some connection to at least a portion of the existing managers. Priority will be placed on managers who are eager to take on a dynasty commitment and will be very active within the league.</p>
-    
-    <h3 bind:this={sixThree}>6.3 Replacement Incentive</h3>
-    <p>In the event that a manager chooses to quit the league or is removed by a comissioner, an incoming manager is offered a 50% reductioon on their first year buy-in.</p>
-
-    <h2 class="sectionHeading" bind:this={seven}>Section 7 League Finances</h2>
-    
-    <h3 bind:this={sevenOne}>7.1 League Dues</h3>
-    <p>League dues are set at {dues}$. Dues are collected through <a href="https://www.leaguesafe.com/league/3949641">LeagueSafe</a> and collection will be sent out no later than the first of August. All managers must be fully paid up before the start of regular season. In the event that a manager fails to pay before the deadline, a 10% penalty will be addd to their payment and will go towards the payouts at the end of the year.</p>
-    
-    <h3 bind:this={sevenTwo}>7.2 Payout</h3>
-    <p>League payout is structured as follows:</p>
-    <ul>
-        <li>1st place: {dues * 8}$</li>
-        <li>2nd place: {dues * 3}$</li>
-        <li>3rd place: {dues}$</li>
-    </ul>
-    <p>In the event that a manager was fined due to late payment, their extra fee will be added to the winner's payout. Similarly, if new managers come into the league and the payout is smaller, the difference will come out of the winner's prize.</p>
-    
-    <h3 bind:this={sevenThree}>7.3 Raising Dues</h3>
-    <p>A ⅔ majority vote is required in order to raise league dues. In the event that a manager is no longer financially comfortable with the buyin, finding a co-manager to split the cost is reccomended.</p>
-
+            {#each rule.body as part}
+                {#if typeof part == "string"}
+                    <p>{part}</p>
+                {:else if part.list}
+                    {#if part.label}<p class="underscore">{part.label}</p>{/if}
+                    <ul>
+                        {#each part.list as item}<li>{item}</li>{/each}
+                    </ul>
+                {:else if part.ordered}
+                    <ol>
+                        {#each part.ordered as item}<li>{item}</li>{/each}
+                    </ol>
+                {:else if part.payouts}
+                    <table class="payouts">
+                        <tbody>
+                            {#each part.payouts as row}
+                                <tr><td>{row[0]}</td><td class="right">{row[1]}</td></tr>
+                            {/each}
+                            <tr class="total"><td>Total</td><td class="right">{part.total}</td></tr>
+                        </tbody>
+                    </table>
+                {:else if part.confirm}
+                    <p class="toConfirm"><b>To confirm:</b> {part.confirm}</p>
+                {/if}
+            {/each}
+        {/each}
+    {/each}
 </div>
