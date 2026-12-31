@@ -2,8 +2,7 @@
     import { dues, leagueName } from '$lib/utils/helper';
 
     // The constitution, as data: sections, their rules, and each rule's text. A string is a
-    // paragraph, {list} a bulleted list, {ordered} a numbered one, {payouts} the payout table,
-    // and {confirm} a question still open with the commissioner (shown on the draft only).
+    // paragraph, {list} a bulleted list, {ordered} a numbered one and {payouts} the payout table.
     const pool = dues * 12;
     const weeklyHigh = 10, weeks = 14, regSeasonChamp = 50, second = 110;
     const first = pool - weeklyHigh * weeks - regSeasonChamp - second;
@@ -25,15 +24,13 @@
             { title: 'Trading', body: [
                 'Players and draft picks may be traded. Trades process immediately. There are no vetoes.',
                 'Draft picks may be traded up to three drafts ahead, as in the NFL.',
-                'The trade deadline is Week 12.',
-                { confirm: 'Is there a specific day and time for the Week 12 deadline? And can FAAB dollars be traded?' },
-                { confirm: 'The old page banned re-acquiring a player you traded away within 6 weeks ("lending players"). Keep that rule, change it, or drop it?' },
+                'The trade deadline is the end of Week 12.',
             ]},
             { title: 'Collusion', body: [
                 'If a majority of the league believes a trade or roster move is collusion, the commissioner investigates and decides whether to step in.',
                 'The standard is the one the NFL uses for replay: the evidence must be clear and obvious before the commissioner reverses or blocks a trade or a roster move. Managers are otherwise free to run their teams as they see fit.',
                 'There are no set penalties for collusion at this time. Penalties are on the docket for the 2027 offseason (Section 9).',
-                { confirm: 'Who investigates when the commissioner is one of the managers in the trade?' },
+                'Who rules when the commissioner is a party to the move in question is also on that docket.',
             ]},
             { title: 'Waivers', body: [
                 `Waivers run on FAAB. Each team starts the season with a $100 budget, and $0 bids are allowed. Budgets reset every season.`,
@@ -45,9 +42,9 @@
                 'The regular season is 14 weeks. With 12 teams, every team plays each of the other 11 once and plays three teams a second time.',
             ]},
             { title: 'Strength of Season Schedule', body: [
-                'The three opponents a team plays twice are decided by the previous season. The league is split into thirds by how teams finished: the top four, the middle four and the bottom four. Each team plays the other three teams in its own third twice.',
+                'The three opponents a team plays twice are decided by the previous season. The league is split into thirds by the rookie draft order that season produced (3.2): picks 1 to 4 are the bottom third, picks 5 to 8 the middle third, and picks 9 to 12 the top third. Each team plays the other three teams in its own third twice.',
+                'The thirds follow the order set by 3.2, not who holds the picks after trades.',
                 'The commissioner builds the schedule by hand until Sleeper allows it to be set automatically.',
-                { confirm: 'What decides the thirds: final standings including the playoffs, regular-season record, or points?' },
             ]},
             { title: 'Schedule Release', body: [
                 'Schedule slots are randomized, and the schedule is released around the time the NFL releases its own.',
@@ -65,12 +62,11 @@
             { title: 'Draft Order', body: [
                 { ordered: [
                     'Picks 1 to 6 go to the six teams that missed the playoffs, in reverse order of Max PF for the season: the lowest Max PF picks first.',
-                    'Picks 7 to 10 go to the four playoff teams that did not reach the championship game, in reverse order of their record entering the playoffs.',
+                    'Picks 7 to 10 go to the four playoff teams that did not reach the championship game, in reverse order of playoff seed: the lowest seed among them picks 7th and the highest picks 10th.',
                     'Pick 11 goes to the runner-up.',
                     'Pick 12 goes to the champion.',
                 ]},
                 'Max PF is the most points a team could have scored with a perfect lineup every week. Ordering by it gives the best picks to the teams that were actually the weakest, and it removes the reward for benching good players: the only way to lower your Max PF is to trade those players away, which keeps the league active and rewards playing spoiler.',
-                { confirm: 'For picks 7 to 10, is it worst record first, and what breaks a tie?' },
             ]},
             { title: 'Roster Cutdown', body: [
                 'The bench does not expand for the draft. By the start of the regular season every roster must be back at its legal size, so each drafted player who is kept must be matched by a player who is dropped or moved to the taxi squad.',
@@ -89,7 +85,7 @@
                 'Seeding follows the regular-season standings, median games included.',
             ]},
             { title: 'Tiebreakers', body: [
-                { confirm: 'What breaks a tie in the standings? The old page listed points for, head-to-head record, division record, points against, then a coin flip. The league has no divisions now, so that list needs your call.' },
+                'Teams with the same record are separated by points for: the team that scored more over the regular season ranks higher.',
             ]},
         ]},
         { title: 'Competitive Integrity', rules: [
@@ -101,17 +97,20 @@
         ]},
         { title: 'Managers', rules: [
             { title: 'Leaving the League', body: [
-                'A manager who leaves the league pays the dues for every future season in which they have traded away draft picks, so that a new manager is not handed a stripped team at full price.',
+                'A manager who leaves the league pays the dues for every future season in which they have traded away draft picks, so that a new manager is not asked to pay for a season whose picks are already gone.',
             ]},
             { title: 'Replacing a Manager', body: [
                 'When a manager leaves, the commissioner finds a replacement.',
-                { confirm: 'The old page gave an incoming manager 50% off their first year and said a manager could be removed for repeatedly failing to set a lineup. Are either of those real rules?' },
+                'There is no discount on dues for a new manager: the league collects full dues for every team, every season. For a season the departing manager has paid under 7.1, that payment is the team\'s dues.',
+            ]},
+            { title: 'Removing a Manager', body: [
+                'A manager can be removed from the league only by a supermajority vote of the league: three quarters, which is 9 of 12 managers.',
             ]},
         ]},
         { title: 'League Finances', rules: [
             { title: 'Dues', body: [
                 `Dues are $${dues} a year, for a pool of $${pool}.`,
-                { confirm: 'How and when are dues collected, and what does it take to raise them? The old page said LeagueSafe, by August 1, with a two-thirds vote to raise dues.' },
+                'The commissioner collects dues at the beginning of the season. Changing the dues is a rule change (Section 9).',
             ]},
             { title: 'Payouts', body: [
                 { payouts: [
@@ -127,15 +126,17 @@
             { title: 'Offseason Window', body: [
                 'Every offseason the league votes on rule changes in March, in the same week the NFL votes on its own. Any manager may propose a change at any time during the season or the offseason, and the commissioner keeps the docket.',
                 'A change that would alter the value of draft picks already traded may be phased in over several seasons, as the league did when it changed the scoring of passing touchdowns.',
-                { confirm: 'How many votes pass a rule: a simple majority (7 of 12) or two-thirds (8 of 12)?' },
+                'A rule change passes with a supermajority of the league: three quarters, which is 9 of 12 votes.',
             ]},
             { title: '2027 Docket', body: [
                 'Raised during the 2026 season, to be voted on in March 2027, with the options managers have put forward so far:',
                 { list: [
-                    'The trade deadline, now Week 12. Options raised: move it to the end of Week 14, the end of the regular season, or remove it. Trading during the playoffs drew objections.',
+                    'The trade deadline, now the end of Week 12. Options raised: move it to the end of Week 14, the end of the regular season, or remove it. Trading during the playoffs drew objections.',
                     'Anti-tank rules for rosters and lineups. Option raised: add 10 points to a non-playoff team\'s Max PF each time it starts a player who is inactive, on bye, or not on its roster.',
                     'Cutting down roster length, to make waivers matter more. Options raised: cut a draft round along with it, and phase the change in over several seasons so that picks already traded keep their value.',
                     'Penalties for collusion.',
+                    'Who rules on collusion when the commissioner is a party. Option raised: the defending champion and the manager who held the most recent first overall pick, two managers with a stake in the league and no side in the move.',
+                    'A ban on lending players: re-acquiring a player within a set time of trading him away. The league has no rule on it today.',
                 ] },
             ]},
         ]},
@@ -250,19 +251,6 @@
         border-bottom: none;
     }
 
-    /* a rule still waiting on the commissioner: shown on the draft, removed before this is published */
-    .toConfirm {
-        border-left: 4px solid #d99a00;
-        background: rgba(217, 154, 0, 0.12);
-        padding: 0.7em 1em;
-        margin: 1em 0;
-        color: var(--g555);
-        font-size: 0.92em;
-    }
-
-    .toConfirm b {
-        color: #b07a00;
-    }
 </style>
 
 <div class="constitution">
@@ -306,8 +294,6 @@
                             <tr class="total"><td>Total</td><td class="right">{part.total}</td></tr>
                         </tbody>
                     </table>
-                {:else if part.confirm}
-                    <p class="toConfirm"><b>To confirm:</b> {part.confirm}</p>
                 {/if}
             {/each}
         {/each}
