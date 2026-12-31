@@ -8,11 +8,12 @@
 
     export let key, tradesData, waiversData, weekRecords, weekLows, seasonLongRecords, seasonLongLows, showTies, winPercentages, fptsHistories, lineupIQs, prefix, blowouts, closestMatchups, highScoringMatchups, lowScoringMatchups, allTime=false, leagueTeamManagers;
 
-    // the playoff matchups ranked by combined score (both teams' points added together), highest and lowest
-    $: scoringTables = key == "playoffData" ? [
-        {title: "Highest Scoring Playoff Matchups", matchups: highScoringMatchups},
-        {title: "Lowest Scoring Playoff Matchups", matchups: lowScoringMatchups},
-    ].filter(t => t.matchups && t.matchups.length) : [];
+    // the matchups ranked by combined score (both teams' points added together), highest and lowest:
+    // the regular season's on the regular season view, the playoffs' on the playoffs view
+    $: scoringTables = [
+        {title: `Highest Scoring ${key == "playoffData" ? "Playoff " : ""}Matchups`, matchups: highScoringMatchups},
+        {title: `Lowest Scoring ${key == "playoffData" ? "Playoff " : ""}Matchups`, matchups: lowScoringMatchups},
+    ].filter(t => t.matchups && t.matchups.length);
 
     let graphs = [];
     let curTable = 0;
@@ -671,7 +672,7 @@
                 <Row>
                     <Cell class="header rank"></Cell>
                     <Cell class="header">Matchup</Cell>
-                    <Cell class="header">Round</Cell>
+                    <Cell class="header">{key == "playoffData" ? "Round" : "Week"}</Cell>
                     <Cell class="header">Combined</Cell>
                 </Row>
             </Head>
@@ -692,7 +693,7 @@
                                 </div>
                             </div>
                         </Cell>
-                        <Cell>{allTime ? matchup.year + " " : "" }{matchup.week}</Cell>
+                        <Cell>{allTime ? matchup.year + " " : "" }{key == "regularSeasonData" ? "Week " : ""}{matchup.week}</Cell>
                         <Cell>{round(matchup.total)}</Cell>
                     </Row>
                 {/each}
