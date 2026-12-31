@@ -96,7 +96,7 @@
             { title: 'Tanking', body: [
                 'The draft order (3.2) is built so that losing on purpose does not pay: draft position comes from Max PF, not from record.',
                 'Formal anti-tank rules for rosters and lineups are on the docket for the 2027 offseason (Section 9).',
-                { confirm: 'Is there any rule in force today about setting a full, valid lineup each week? The old page forbade leaving starting spots empty on purpose.' },
+                'No rule penalizes a lineup today. Managers are expected to start players who are active, because a lineup affects more than its own matchup: it moves the league median, and with it other teams\' playoff spots and draft picks. Sleeper\'s auto-sub is on, so a backup can be named for any starter who is questionable.',
             ]},
         ]},
         { title: 'Managers', rules: [
@@ -120,17 +120,23 @@
                     ['Regular-season champion', `$${regSeasonChamp}`],
                     [`Weekly high score ($${weeklyHigh} a week for ${weeks} weeks)`, `$${weeklyHigh * weeks}`],
                 ], total: `$${pool}` },
-                { confirm: 'Is the regular-season champion the team with the best record, and what breaks a tie?' },
+                'The regular-season champion is the team with the best regular-season record, the top seed. Ties follow the tiebreakers in 5.2.',
             ]},
         ]},
         { title: 'Rule Changes', rules: [
             { title: 'Offseason Window', body: [
-                'Every offseason the league holds a period for nominating rule changes, followed by a vote, around the time the NFL holds its own.',
-                { confirm: 'Who can nominate, roughly when does the window open and close, and how many votes pass a rule? A simple majority would be 7 of 12.' },
+                'Every offseason the league votes on rule changes in March, in the same week the NFL votes on its own. Any manager may propose a change at any time during the season or the offseason, and the commissioner keeps the docket.',
+                'A change that would alter the value of draft picks already traded may be phased in over several seasons, as the league did when it changed the scoring of passing touchdowns.',
+                { confirm: 'How many votes pass a rule: a simple majority (7 of 12) or two-thirds (8 of 12)?' },
             ]},
             { title: '2027 Docket', body: [
-                'Raised during the 2026 season, to be nominated and voted on in the 2027 offseason:',
-                { list: ['Anti-tank rules for rosters and lineups', 'Moving the trade deadline later', 'Cutting down roster length', 'Penalties for collusion and for tanking'] },
+                'Raised during the 2026 season, to be voted on in March 2027, with the options managers have put forward so far:',
+                { list: [
+                    'The trade deadline, now Week 12. Options raised: move it to the end of Week 14, the end of the regular season, or remove it. Trading during the playoffs drew objections.',
+                    'Anti-tank rules for rosters and lineups. Option raised: add 10 points to a non-playoff team\'s Max PF each time it starts a player who is inactive, on bye, or not on its roster.',
+                    'Cutting down roster length, to make waivers matter more. Options raised: cut a draft round along with it, and phase the change in over several seasons so that picks already traded keep their value.',
+                    'Penalties for collusion.',
+                ] },
             ]},
         ]},
     ];
